@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f3f5ef;
+  --surface: #ffffff;
+  --ink: #0e1f16;
+  --muted: #55645b;
+  --line: #dde4d8;
+  --brand: #0b7a43;
+  --brand-ink: #ffffff;
+  --deep: #06331f;
+  --accent: #f6b800;
+  --danger: #c2261b;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-deep: var(--deep);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-bricolage);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.hero-bg {
+  background:
+    radial-gradient(900px 420px at 90% -10%, rgba(246, 184, 0, 0.28), transparent 65%),
+    radial-gradient(700px 400px at -10% 110%, rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(160deg, #06331f 0%, #0a5736 55%, #0b7a43 100%);
+}
+
+@keyframes drive {
+  50% { transform: translateY(-8px); }
+}
+.float { animation: drive 5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
