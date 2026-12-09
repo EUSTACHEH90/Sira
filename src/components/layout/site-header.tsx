@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/site";
 export function SiteHeader() {
   return (
     <header
-      className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur"
+      className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur print:hidden"
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
       <Container className="flex h-16 items-center justify-between">

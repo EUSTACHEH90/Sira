@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 bg-deep text-white">
+    <footer className="mt-16 bg-deep text-white print:hidden">
       <Container className="grid gap-8 py-12 sm:grid-cols-[1.5fr_1fr]">
         <div>
           <p className="font-display text-2xl font-extrabold">{siteConfig.name}</p>
