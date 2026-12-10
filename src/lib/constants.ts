@@ -7,3 +7,5 @@ export const NAV = [
   { label: "Compagnies", href: "/#compagnies" },
   { label: "Trajets", href: "/trajets" },
 ] as const;
+
+export const HONEYPOT_FIELD = "hp_9f3a";

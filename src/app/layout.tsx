@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={siteConfig.locale} className={`${jakarta.variable} ${bricolage.variable}`}>
+    <html lang={siteConfig.locale} data-scroll-behavior="smooth" className={`${jakarta.variable} ${bricolage.variable}`}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <a
           href="#main"

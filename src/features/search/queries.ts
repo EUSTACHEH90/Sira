@@ -5,11 +5,20 @@ import { db } from "@/db";
 import { bookedSeats, bookings, cities, companies, trips } from "@/db/schema";
 import { BOOKING_CUTOFF_MINUTES } from "@/lib/constants";
 
+let citiesCache: { at: number; rows: { id: number; name: string; slug: string }[] } | null = null;
+// 10 minutes en production ; en développement, pas de cache pour voir un nouveau seed tout de suite
+const CITIES_TTL_MS = process.env.NODE_ENV === "production" ? 10 * 60_000 : 0;
+
 export async function getCities() {
-  return db
+  const now = Date.now();
+  if (citiesCache && now - citiesCache.at < CITIES_TTL_MS) return citiesCache.rows;
+
+  const rows = await db
     .select({ id: cities.id, name: cities.name, slug: cities.slug })
     .from(cities)
     .orderBy(asc(cities.name));
+  citiesCache = { at: now, rows };
+  return rows;
 }
 
 /** Places prises : réservations payées + réservations en attente qui n'ont pas expiré. */

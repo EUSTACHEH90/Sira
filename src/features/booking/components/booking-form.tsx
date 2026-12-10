@@ -3,7 +3,7 @@
 import { useActionState, useMemo, useState } from "react";
 import { holdSeatsAction, type HoldState } from "@/features/booking/actions";
 import { SeatMap } from "@/features/booking/components/seat-map";
-import { HOLD_MINUTES } from "@/lib/constants";
+import { HOLD_MINUTES,HONEYPOT_FIELD } from "@/lib/constants";
 import { formatXof } from "@/lib/format";
 
 type Props = {
@@ -65,13 +65,20 @@ export function BookingForm({ tripId, totalSeats, priceXof, initialTaken, maxSea
       {chosen.map((n) => (
         <input key={n} type="hidden" name="seat" value={n} />
       ))}
-      <div aria-hidden="true" className="absolute left-[-9999px]">
+      <div aria-hidden="true" className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
         <label>
-          Site web
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+          Ne pas remplir
+          <input
+            type="text"
+            name={HONEYPOT_FIELD}
+            tabIndex={-1}
+            autoComplete="off"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
+          />
         </label>
       </div>
-
       <div className="space-y-6">
         <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-7">
           <h2 className="font-display text-2xl font-extrabold tracking-tight">1. Choisissez vos places</h2>

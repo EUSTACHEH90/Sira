@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getOperator } from "@/features/payments/operators";
-import { MAX_ACTIVE_HOLDS_PER_PHONE } from "@/lib/constants";
+import { MAX_ACTIVE_HOLDS_PER_PHONE, HONEYPOT_FIELD } from "@/lib/constants";
 import { env } from "@/lib/env";
 import { normalizeBfPhone } from "@/lib/format";
 import { rateLimit } from "@/lib/rate-limit";
@@ -25,16 +25,27 @@ const HOLD_MESSAGES = {
 } as const;
 
 export async function holdSeatsAction(_prev: HoldState, formData: FormData): Promise<HoldState> {
-  // Champ piège : invisible pour un humain, les robots le remplissent
-  if (formData.get("website")) return { errors: { form: "Une erreur est survenue. Veuillez réessayer." } };
+  const ip = await clientIp();
 
-  const limit = rateLimit(`hold:${await clientIp()}`, 8, TEN_MIN);
-  if (!limit.ok) {
-    return { errors: { form: `Trop de tentatives. Réessayez dans ${Math.ceil(limit.retryAfterSec / 60)} minute(s).` } };
+  // Plafond large : arrête les rafales de robots sans gêner un humain qui corrige ses erreurs
+  const burst = rateLimit(`hold-burst:${ip}`, 60, TEN_MIN);
+  if (!burst.ok) return { errors: { form: "Trop de tentatives. Réessayez dans quelques minutes." } };
+
+  // Champ piège : invisible pour un humain, les robots le remplissent
+  if (formData.get(HONEYPOT_FIELD)) {
+    return { errors: { form: "Une erreur est survenue. Veuillez réessayer." } };
   }
 
   const parsed = parseHoldForm(formData);
   if (!parsed.ok) return { errors: parsed.errors };
+
+  // Plafond strict : ne compte que les réservations réellement tentées
+  const strict = rateLimit(`hold:${ip}`, 8, TEN_MIN);
+  if (!strict.ok) {
+    return {
+      errors: { form: `Trop de réservations en peu de temps. Réessayez dans ${Math.ceil(strict.retryAfterSec / 60)} minute(s).` },
+    };
+  }
 
   const result = await holdSeats(parsed.data);
   if (!result.ok) {
